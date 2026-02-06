@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANI - Assistant Nutritionnel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <header class="header">
+            <div class="header-title-container">
+                <img src="{{ url_for('static', filename='images/logo_ani.png') }}" alt="Logo ANI" class="logo-image">
+                <h1 class="logo-title">Chef ANI</h1>
+            </div>
+            <p class="subtitle">Votre Assistant Nutritionnel Intelligent & Expert Hashimoto</p>
+        </header>
+
+        <!-- Section Carnet de Recettes -->
+        <div class="recettes-section">
+            <h2 class="recettes-title">Le Carnet de Recettes d'ANI</h2>
+            
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item">
+                    <span class="stat-label">Total</span>
+                    <span class="stat-value" id="statTotal">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">IG Bas</span>
+                    <span class="stat-value stat-success" id="statIgBas">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Hashimoto (vérifié)</span>
+                    <span class="stat-value stat-success" id="statHashimoto">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Batch Cooking</span>
+                    <span class="stat-value" id="statBatch">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sélecteur de profil -->
+        <div class="profile-selector">
+            <label for="profileSelect">
+                Mon profil alimentaire :
+                <span class="info-tooltip" title="La thyroïdite de Hashimoto est une maladie auto-immune de la thyroïde. Un régime adapté (anti-inflammatoire, IG bas, sans gluten/lactose) peut aider à réduire les symptômes. ANI filtre les recettes selon votre niveau de contraintes.">ℹ️</span>
+            </label>
+            <select id="profileSelect" class="profile-select" onchange="changeProfile()">
+                <option value="hashimoto_modere" selected>Hashimoto Modéré (IG bas + moyen)</option>
+                <option value="hashimoto_strict">Hashimoto Strict (IG bas uniquement)</option>
+                <option value="hashimoto_souple">Hashimoto Souple (tous IG)</option>
+                <option value="open_bar">Sans restriction (toutes recettes)</option>
+            </select>
+            <span class="profile-info" id="profileInfo">🔒 Bloque IG élevé</span>
+        </div>
+
+        <!-- Suggestions de questions -->
+        <div class="suggestions">
+            <p class="suggestions-title">💡 Exemples de questions :</p>
+            <div class="suggestion-pills">
+                <button class="pill" onclick="askQuestion('Qu est-ce que la maladie de Hashimoto ?')">
+                    ❓ C'est quoi Hashimoto ?
+                </button>
+                <button class="pill" onclick="askQuestion('Propose-moi un menu pour la semaine')">
+                    📅 Menu hebdomadaire
+                </button>
+                <button class="pill" onclick="askQuestion('Organise mon batch cooking du dimanche')">
+                    🔄 Batch cooking
+                </button>
+                <button class="pill" onclick="askQuestion('Recettes faciles en moins de 30 minutes')">
+                    ⚡ Recettes rapides
+                </button>
+            </div>
+        </div>
+        <!-- Zone de conversation -->
+        <div class="chat-container">
+            <div class="messages" id="messagesContainer">
+                <div class="message agent-message">
+                    <div class="message-avatar">
+                        <img src="{{ url_for('static', filename='images/picto_ani.png') }}" alt="ANI" class="avatar-image">
+                    </div>
+                    <div class="message-content">
+                        <p>Bonjour ! Je suis <strong>ANI</strong> (Assistant Nutritionnel Intelligent) 🌿</p>
+                        <p>Posez-moi vos questions sur :</p>
+                        <ul>
+                            <li>🔍 Recherche de recettes (par ingrédient, IG, score Hashimoto...)</li>
+                            <li>📅 Menus de la semaine</li>
+                            <li>🔄 Organisation batch cooking</li>
+                            <li>📊 Filtres nutritionnels personnalisés</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone de saisie -->
+            <form class="input-container" id="chatForm">
+                <input 
+                    type="text" 
+                    id="questionInput" 
+                    class="question-input" 
+                    placeholder="Posez votre question ici..."
+                    autocomplete="off"
+                >
+                <button type="submit" class="send-button" id="sendButton">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Pied de page -->
+        <footer class="footer">
+            <p>ANI - Assistant nutritionnel intelligent</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

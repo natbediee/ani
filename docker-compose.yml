@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+
+  mongo:
+    container_name: mongo_ani
+    image: mongo:8.0  # Version fixée pour stabilité
+    restart: always
+    ports:
+      - 27018:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - ./storage/mongodb:/data/db
+    networks:
+      - ani
+networks:
+  ani:
+    driver: bridge
+

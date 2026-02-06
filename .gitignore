@@ -1,0 +1,15 @@
+# Environnement virtuel
+.venv/
+# Fichiers sensibles
+.env
+playground-1.mongodb.js
+# Python cache
+__pycache__/
+# bdd
+storage/
+# Dossiers de travail
+docs/
+data/
+notebooks/
+tests/
+scripts/
