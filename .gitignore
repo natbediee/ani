@@ -1,15 +1,47 @@
 # Environnement virtuel
 .venv/
+
 # Fichiers sensibles
 .env
-playground-1.mongodb.js
+
 # Python cache
 __pycache__/
-# bdd
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# MongoDB
 storage/
-# Dossiers de travail
+*.mongodb.js
+
+# Dossiers de développement (ne pas commiter)
 docs/
-data/
 notebooks/
-tests/
-scripts/
+data/
+scripts/tests/
+scripts/data/
+scripts/maintenance/
+
+# PDFs et assets volumineux (sauf si nécessaires pour l'app)
+*.pdf
+static/pdfs/
+# static/images/ - Conserver si utilisé dans l'interface
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Backups
+*.backup
+*.bak

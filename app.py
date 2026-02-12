@@ -10,6 +10,7 @@ from flask import Flask
 from config import FLASK_HOST, FLASK_PORT, FLASK_DEBUG, DEFAULT_LLM
 from database import get_collection
 from api.routes import api_bp, web_bp
+from api.health import health_bp
 
 
 # ============================================================================
@@ -25,6 +26,7 @@ def create_app(active_llm: str = None) -> Flask:
     # Enregistrer les blueprints
     app.register_blueprint(web_bp)  # Routes web (/, /view-pdf)
     app.register_blueprint(api_bp, url_prefix='/api')  # Routes API (/api/*)
+    app.register_blueprint(health_bp)  # Routes health (/health, /health/ready, /health/live)
     
     return app
 

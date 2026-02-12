@@ -1,60 +1,43 @@
 # 🌿 ANI - Assistant Nutritionnel Intelligent
 
-**Application Flask de planification de menus hebdomadaires personnalisés** avec support Hashimoto, batch cooking et recherche sémantique avancée.
+Application Flask de planification de menus hebdomadaires personnalisés avec support Hashimoto, batch cooking et recherche sémantique avancée.
 
-## ✨ Principales fonctionnalités
+## ✨ Fonctionnalités
 
-### 🎯 Génération de menus intelligents
-- **Modes de cuisine adaptés** : Batch cooking complet (3h), Batch léger (1h30), Au fil de l'eau
-- **Gestion automatique des portions et restes** : Optimisation du nombre de recettes à préparer (10-12 max)
-- **Format tableau Markdown** : Menu clair et structuré par jour/repas
-- **Filtrage intelligent** : Exclusions, contraintes alimentaires, saisonnalité stricte
-- **Profils utilisateur** : Open Bar, Hashimoto Strict, Modéré, Souple
+- **Génération de menus intelligents** : Batch cooking, gestion portions, format Markdown
+- **Recherche sémantique** : 1053 recettes, filtres IG/Hashimoto, embeddings
+- **Profils utilisateur** : Open Bar, Hashimoto (Strict/Modéré/Souple)
+- **Guardrails automatiques** : Validation cohérence, corrections portions
+- **Traçabilité LangSmith** : Logs détaillés, suivi LLM (Gemini 2.0 Flash)
 
-### 🔍 Recherche de recettes avancée
-- **Recherche sémantique** : Embeddings avec `all-MiniLM-L6-v2`
-- **Filtres multiples** : IG, score Hashimoto, temps, batch-friendly, ingrédients
-- **1053 recettes** en base MongoDB
-- **8 catégories** : petit_dejeuner, entree, plat_principal, dessert, accompagnement, sauce, boisson, gouter
+---
 
-### 🛡️ Guardrails & Validation
-- **Analyse critique pré-génération** : Vérification cohérence type de recette, saisonnalité, bon sens culinaire
-- **Filtres automatiques** : Exclusion des boissons en plat principal, plats salés en dessert
-- **Correction automatique portions** : Comptage et ajustement du total de recettes
-- **Détection doublons** : Évite les recettes de même famille
+## 🚀 Installation locale (développement)
 
-### 📊 Traçabilité & Monitoring
-- **LangSmith** : Traçage complet des appels LLM (Gemini 2.0 Flash)
-- **Métadonnées enrichies** : feature tracking, profil utilisateur, nb recettes
-- **Logs détaillés** : Chaque étape du workflow
+### Prérequis
+- Python 3.12+
+- Docker & Docker Compose
 
-## 🚀 Démarrage rapide
-
-### 1. Prérequis
+### Installation
 
 ```bash
-# Python 3.12+
-python3 --version
+# 1. Cloner le repository
+git clone https://github.com/YOUR_USERNAME/ani.git
+cd ani
 
-# MongoDB local ou Docker
-docker-compose up -d mongodb
-```
-
-### 2. Installation
-
-```bash
-# Créer l'environnement virtuel
+# 2. Créer l'environnement virtuel
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Installer les dépendances
+# 3. Installer les dépendances
 pip install -r requirements.txt
+
+# 4. Configurer les variables d'environnement
+cp .env.example .env
+nano .env  # Éditer avec vos clés
 ```
 
-### 3. Configuration
-
-Créer un fichier `.env` :
-
+Contenu du `.env` :
 ```bash
 # MongoDB
 MONGO_INITDB_ROOT_USERNAME=admin
@@ -72,252 +55,262 @@ LANGCHAIN_API_KEY=your_langsmith_key
 LANGCHAIN_PROJECT=ani-production
 ```
 
-### 4. Lancer l'application
+### Lancer l'application
 
+**Option A : MongoDB en Docker, app en local**
 ```bash
+# Démarrer MongoDB
+docker-compose -f docker-compose.dev.yml up -d
+
+# Lancer l'app
 python app.py
 ```
 
-Interface accessible sur : **http://localhost:5000**
+**Option B : Tout en Docker**
+```bash
+# Démarrer app + MongoDB
+docker-compose up -d --build
+
+# Voir les logs
+docker-compose logs -f
+```
+
+Interface disponible sur : **http://localhost:5000**
+
+---
+
+## 🌐 Déploiement sur EC2 (Production)
+
+### 1. Créer l'instance EC2
+
+**Via Console AWS** :
+- AMI : Ubuntu Server 24.04 LTS
+- Type : t3.small
+- Security Group : Ports 22 (SSH), 80 (HTTP), 443 (HTTPS)
+- Storage : 20 GB
+
+**Via AWS CLI** :
+```bash
+aws ec2 run-instances \
+    --image-id ami-0c55b159cbfafe1f0 \
+    --instance-type t3.small \
+    --key-name your-key-pair \
+    --security-group-ids sg-xxx \
+    --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=20}'
+```
+
+### 2. Se connecter à l'instance
+
+```bash
+ssh -i ~/.ssh/your-key.pem ubuntu@YOUR_EC2_IP
+```
+
+### 3. Installer Docker et dépendances
+
+```bash
+# Mettre à jour
+sudo apt update && sudo apt upgrade -y
+
+# Installer Docker
+sudo apt install docker.io docker-compose git -y
+sudo systemctl start docker
+sudo systemctl enable docker
+sudo usermod -aG docker ubuntu
+
+# Recharger les groupes (ou se déconnecter/reconnecter)
+newgrp docker
+```
+
+### 4. Déployer l'application
+
+```bash
+# Cloner le projet
+cd /home/ubuntu
+git clone https://github.com/YOUR_USERNAME/ani.git
+cd ani
+
+# Configurer .env
+cp .env.example .env
+nano .env  # Remplir avec vos vraies clés
+
+# Démarrer l'application
+docker-compose up -d --build
+
+# Vérifier
+docker-compose ps
+curl http://localhost:5000/health
+```
+
+### 5. Configurer Nginx (optionnel)
+
+```bash
+# Installer Nginx
+sudo apt install nginx -y
+
+# Créer la configuration
+sudo nano /etc/nginx/sites-available/ani
+```
+
+Ajouter :
+```nginx
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://localhost:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
+
+Activer :
+```bash
+sudo ln -s /etc/nginx/sites-available/ani /etc/nginx/sites-enabled/
+sudo rm /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+### 6. Tester
+
+```bash
+curl http://YOUR_EC2_IP/health
+```
+
+Accéder à l'interface : `http://YOUR_EC2_IP`
+
+### 7. Mettre à jour l'application
+
+```bash
+cd /home/ubuntu/ani
+git pull
+docker-compose up -d --build
+```
+
+### 8. HTTPS avec Let's Encrypt (optionnel)
+
+```bash
+sudo apt install certbot python3-certbot-nginx -y
+sudo certbot --nginx -d votre-domaine.com
+```
+
+### Coût mensuel estimé
+- EC2 t3.small : ~15€
+- EBS 20GB : ~2€  
+- Transfert : ~9€
+- **Total : ~26€/mois**
+
+---
+
+## � Commandes Docker utiles
+
+```bash
+# Voir les logs
+docker-compose logs -f app
+docker-compose logs -f mongo
+
+# Redémarrer un service
+docker-compose restart app
+
+# Arrêter tout
+docker-compose down
+
+# Arrêter et supprimer les données
+docker-compose down -v
+
+# Accès MongoDB
+docker exec -it mongo_ani mongosh -u admin -p your_password
+```
+
+---
 
 ## 📁 Structure du projet
 
 ```
 ani/
-├── app.py                          # Application Flask principale
-├── config.py                       # Configuration centralisée
-├── database.py                     # Connexion MongoDB
-│
-├── services/
-│   ├── agent_service.py           # Orchestration agent (workflow, guardrails)
-│   ├── menu_service.py            # Génération de menus
-│   ├── search_service.py          # Recherche & filtrage recettes
-│   ├── llm_service.py             # Appels LLM (Gemini/Ollama)
-│   ├── langchain_wrapper.py       # Traçage LangSmith
-│   ├── prompts.py                 # Prompts système/human
-│   ├── guardrails.py              # Validations & corrections
-│   ├── menu_storage_service.py    # Sauvegarde menus
-│   ├── analyser_categorisation.py # Analyse/correction base
-│   └── corriger_categorisation_manuel.py
-│
-├── utils/
-│   ├── formatters.py              # Formatage recettes
-│   └── session_manager.py         # Gestion sessions utilisateur
-│
-├── templates/
-│   └── index.html                 # Interface web
-│
-├── static/
-│   ├── style.css                  # Styles responsive
-│   ├── script.js                  # Client JavaScript
-│   └── images/                    # Assets visuels
-│
-└── storage/
-    └── mongodb/                   # Données MongoDB (si local)
+├── app.py                     # Application Flask principale
+├── config.py                  # Configuration
+├── database.py                # MongoDB
+├── services/                  # Logique métier
+│   ├── agent_service.py      # Orchestration agent
+│   ├── menu_service.py       # Génération menus
+│   ├── search_service.py     # Recherche recettes
+│   ├── llm_service.py        # Appels LLM
+│   └── guardrails.py         # Validations
+├── templates/                 # HTML
+├── static/                    # CSS/JS
+└── storage/mongodb/          # Données MongoDB
 ```
 
-## 🎯 Workflow de génération de menu
+---
+
+## 💬 Exemples
 
 ```
-1. Détection intention ──────┐
-                             │
-2. Collecte contexte ────────┤
-   - Mode cuisine            │
-   - Nb personnes            ├──► Analyse LLM
-   - Exclusions              │
-   - Contraintes             │
-                             │
-3. Recherche recettes ───────┤
-   - Filtrage profil         │
-   - Saisonnalité            ├──► MongoDB + Embeddings
-   - Ingrédients exclus      │
-   - Limite par type (10)    │
-                             │
-4. Génération menu ──────────┤
-   - Prompt system/human     │
-   - Analyse critique        ├──► Gemini 2.0 Flash
-   - Format tableau          │
-   - Vérification finale     │
-                             │
-5. Guardrails ───────────────┤
-   - Validation portions     │
-   - Correction total        ├──► Post-processing
-   - Détection doublons      │
-                             │
-6. Sauvegarde & retour ──────┘
-```
+"Menu semaine en batch léger pour 2 personnes"
+→ Génération menu optimisé
 
-## 💬 Exemples d'utilisation
-
-### Menu de la semaine
-```
-"Je veux un menu pour la semaine en batch léger pour 2 personnes"
-```
-→ Collecte contexte interactif + génération menu optimisé
-
-### Recherche spécifique
-```
-"Recettes de poulet avec IG bas et score Hashimoto > 7"
-```
+"Recettes de poulet avec IG bas"
 → Recherche sémantique + filtres
 
-### Modification menu
+"Remplace le curry par du poisson"
+→ Modification intelligente
 ```
-"Remplace le curry par une recette de poisson"
-```
-→ Suivi menu + remplacement intelligent
 
-## 🔧 Configuration avancée
+---
 
-### Ajuster les limites de recettes
+## 🔧 Configuration
 
-Dans `config.py` :
-
+Fichier `config.py` :
 ```python
-MENU_RECIPES_PER_TYPE = 10  # Max recettes par type envoyées au LLM
-SEARCH_LIMIT_DEFAULT = 30    # Limite recherche textuelle
-SEARCH_SEMANTIC_LIMIT = 40   # Limite recherche sémantique
-```
-
-### Changer le modèle LLM
-
-```python
-DEFAULT_LLM = 'gemini'  # ou 'ollama'
+MENU_RECIPES_PER_TYPE = 10    # Max recettes par type
 GEMINI_MODEL = 'gemini-2.0-flash-exp'
 GEMINI_TEMPERATURE = 0.7
 ```
 
-### Personnaliser les profils Hashimoto
-
-Dans `services/prompts.py` → `get_menu_prompt()` :
-
-```python
-if profile == 'hashimoto_strict':
-    regles_profil = """Score Hashimoto ≥ 8/10..."""
-```
-
-## 🛠️ Outils de maintenance
-
-### Analyser la base de données
-
-```bash
-# Rapport des erreurs de catégorisation
-python -m services.analyser_categorisation 1
-
-# Corriger automatiquement
-python -m services.analyser_categorisation 2
-```
-
-### Corriger manuellement
-
-```bash
-python -m services.corriger_categorisation_manuel
-```
-
-Permet de valider chaque correction une par une.
+---
 
 ## 📊 API Endpoints
 
 | Endpoint | Méthode | Description |
 |----------|---------|-------------|
 | `/` | GET | Interface web |
-| `/api/ask` | POST | Question simple (JSON) |
-| `/api/ask/stream` | POST | Question avec streaming SSE |
-| `/api/stats` | GET | Statistiques (nb recettes, types) |
-| `/api/historique` | GET | Historique conversations |
+| `/api/ask` | POST | Question (JSON) |
+| `/api/ask/stream` | POST | Streaming SSE |
+| `/api/stats` | GET | Statistiques |
 
-### Exemple requête
-
+**Exemple** :
 ```bash
 curl -X POST http://localhost:5000/api/ask \
   -H "Content-Type: application/json" \
   -d '{"question": "Menu semaine", "llm": "gemini"}'
 ```
 
-## 🎨 Personnalisation interface
+---
 
-### Couleurs et thème
+## 🔍 Debugging
 
-Dans `static/style.css` :
-
-```css
-:root {
-    --primary-color: #4a90e2;
-    --secondary-color: #7b68ee;
-    --success-color: #2ecc71;
-    --warning-color: #f39c12;
-    --danger-color: #e74c3c;
-}
-```
-
-### Logo et assets
-
-Remplacer les images dans `static/images/` :
-- `logo_ani.png` : Logo principal
-- `picto_ani.png` : Icône chat
-- `logo_humain.png` : Avatar utilisateur
-
-## 🧪 Tests & Validation
-
-### Tester le workflow complet
-
-```bash
-python -m utils.test_chaine_complete
-```
-
-### Vérifier les erreurs
-
-```python
-from services.agent_service import AgentService
-agent = AgentService()
-
-# Test génération menu
-resultat = agent.traiter_question(
-    "Menu semaine batch léger 2 personnes",
-    session_id="test",
-    llm="gemini"
-)
-```
-
-## 📝 Logs & Debugging
-
-Les logs sont affichés dans la console :
-
+Logs dans la console :
 ```
 🤖 Appel LLM: gemini
 📊 75 recettes disponibles
-🎉 Mode Open Bar : 75 recettes disponibles
-📨 Génération menu [id=abc123] | Mode: batch_leger | Personnes: 2
 ✅ Menu généré: 12292 caractères
-⚠️ [GUARDRAIL] Trop de recettes: 16 (objectif: 10-12)
+⚠️ [GUARDRAIL] Trop de recettes: 16
 ✅ Total corrigé: 12 recettes
 ```
 
-## 🔐 Sécurité
+Vérifier MongoDB :
+```bash
+docker exec -it mongo_ani mongosh -u admin -p your_password
+> use recettes_db
+> db.recettes.countDocuments()
+```
 
-- ⚠️ **Ne pas exposer en production** sans authentification
-- Variables sensibles dans `.env` (jamais commité)
-- MongoDB avec authentification activée
-- Rate limiting recommandé pour API publique
-
-## 🤝 Contribution
-
-Structure pour ajouter une nouvelle fonctionnalité :
-
-1. **Service** : Créer dans `services/`
-2. **Prompt** : Ajouter dans `services/prompts.py`
-3. **Endpoint** : Exposer dans `app.py`
-4. **Tests** : Valider le workflow
+---
 
 ## 📄 Licence
 
 Projet interne - Tous droits réservés
-
-## 🆘 Support
-
-En cas de problème :
-
-1. Vérifier les logs console
-2. Tester avec `utils/test_chaine_complete.py`
-3. Analyser les traces LangSmith
-4. Consulter la documentation des prompts dans `services/prompts.py`

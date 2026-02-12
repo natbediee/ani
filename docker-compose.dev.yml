@@ -1,0 +1,24 @@
+# Docker Compose pour développement local uniquement
+
+services:
+
+  # ============================================================================
+  # Base de données MongoDB (dev)
+  # ============================================================================
+  mongo:
+    container_name: mongo_ani_dev
+    image: mongo:8.0
+    restart: always
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - ./storage/mongodb:/data/db
+    networks:
+      - ani_dev
+
+networks:
+  ani_dev:
+    driver: bridge
